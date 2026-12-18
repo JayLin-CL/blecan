@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BLE-CAN Web</title>
+    <base href="/blecan/" />
+    <link rel="icon" href="favicon.ico" />
+    <link rel="stylesheet" href="css/app.css" />
+    <!-- If you add any scoped CSS files, uncomment the following to load them
+    <link href="BleCan.Web.styles.css" rel="stylesheet" /> -->
+</head>
+
+<body>
+    <div id="app">
+        <svg class="loading-progress">
+            <circle r="40%" cx="50%" cy="50%" />
+            <circle r="40%" cx="50%" cy="50%" />
+        </svg>
+        <div class="loading-progress-text"></div>
+    </div>
+
+    <div id="blazor-error-ui">
+        An unhandled error has occurred.
+        <a href="" class="reload">Reload</a>
+        <a class="dismiss">🗙</a>
+    </div>
+    <script src="_framework/blazor.webassembly.js" autostart="false"></script>
+    <script>
+        // GitHub Pages: fetch the gzip copy and unpack it here (the server does not send precompressed files)
+        const packed = { assembly: 1, pdb: 1, dotnetwasm: 1, globalization: 1, icu: 1 };
+        Blazor.start({
+            loadBootResource: (type, name, uri) => {
+                if (!packed[type] || !('DecompressionStream' in window)) return;
+                return fetch(uri + '.gz').then(r => {
+                    if (!r.ok) return fetch(uri);
+                    const body = r.body.pipeThrough(new DecompressionStream('gzip'));
+                    return new Response(body, { headers: { 'content-type': type === 'dotnetwasm' ? 'application/wasm' : 'application/octet-stream' } });
+                });
+            }
+        });
+    </script>
+</body>
+
+</html>
