@@ -76,3 +76,46 @@ export function toBottom(el) { if (el) el.scrollTop = el.scrollHeight; }
 export async function copyText(text) {
   try { await navigator.clipboard.writeText(text); return true; } catch { return false; }
 }
+
+// a device's QR code alone on a page, printed from a hidden frame (a popup would be blocked on phones)
+export function printQr(svg, name, link) {
+  const f = document.createElement('iframe');
+  f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0';
+  document.body.appendChild(f);
+  const esc = t => t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const d = f.contentDocument;
+  d.open();
+  d.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>' + esc(name) + '</title><style>'
+    + 'body{margin:0;font-family:system-ui,sans-serif;text-align:center;padding-top:20mm}'
+    + 'svg{width:50mm;height:50mm}b{display:block;font-size:14pt;margin-top:4mm}p{font-size:8pt;color:#444;word-break:break-all;margin:2mm 20mm}'
+    + '</style></head><body>' + svg + '<b>' + esc(name) + '</b><p>' + esc(link) + '</p></body></html>');
+  d.close();
+  setTimeout(() => {
+    f.contentWindow.focus();
+    f.contentWindow.print();
+    setTimeout(() => f.remove(), 60000);
+  }, 100);
+}
+
+export function ask(text) { return confirm(text); }
+
+// statistics, cycle accuracy: one byte a cell (0 nothing, 1 normal, 2 late, 3 missing, 4 early, 5 not periodic); each row 3 px and a 1 px gap
+const heatColours = [[0, 0, 0, 0], [69, 214, 174, 96], [240, 180, 76, 255], [255, 111, 124, 255], [82, 178, 238, 255], [142, 154, 169, 80]];
+export function drawHeat(canvas, w, h, cells, ref) {
+    canvas.width = w; canvas.height = h * 4;
+    const ctx = canvas.getContext('2d'), img = ctx.createImageData(w, h * 4), d = img.data;
+    for (let y = 0; y < h; y++)
+        for (let x = 0; x < w; x++) {
+            const c = heatColours[cells[y * w + x]] || heatColours[0];
+            for (let k = 0; k < 3; k++) { const i = ((y * 4 + k) * w + x) * 4; d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; d[i + 3] = c[3]; }
+        }
+    ctx.putImageData(img, 0, 0);
+    canvas._ref = ref;
+    if (canvas._watched) return;
+    canvas._watched = true;
+    canvas.addEventListener('mousemove', e => {
+        const b = canvas.getBoundingClientRect();
+        canvas._ref.invokeMethodAsync('HeatAt', Math.floor((e.clientY - b.top) / b.height * canvas.height / 4), Math.floor((e.clientX - b.left) / b.width * canvas.width));
+    });
+    canvas.addEventListener('mouseleave', () => canvas._ref.invokeMethodAsync('HeatAt', -1, -1));
+}

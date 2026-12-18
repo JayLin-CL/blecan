@@ -23,9 +23,10 @@ export function supported() {
   return !!(navigator.bluetooth && window.isSecureContext);
 }
 
-export async function connect(dotnet, service, txUuid, rxUuid) {
+// only: a device name (the page was opened from a device's link); the list then holds that device alone
+export async function connect(dotnet, service, txUuid, rxUuid, only) {
   const d = await navigator.bluetooth.requestDevice({
-    filters: [{ services: [service] }, { namePrefix: 'BLECAN' }],
+    filters: only ? [{ name: only }] : [{ services: [service] }, { namePrefix: 'BLECAN' }],
     optionalServices: [service],
   });
   known = d;

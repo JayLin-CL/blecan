@@ -7,7 +7,11 @@
     <title>BLE-CAN Web</title>
     <base href="/blecan/" />
     <link rel="icon" href="favicon.ico" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="icon-192.png" />
+    <meta name="theme-color" content="#111418" />
     <link rel="stylesheet" href="css/app.css" />
+    <link rel="stylesheet" href="css/auto.css" />
     <!-- If you add any scoped CSS files, uncomment the following to load them
     <link href="BleCan.Web.styles.css" rel="stylesheet" /> -->
 </head>
@@ -41,6 +45,7 @@
             }
         });
     </script>
+    <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('service-worker.js');</script>
 </body>
 
 </html>
