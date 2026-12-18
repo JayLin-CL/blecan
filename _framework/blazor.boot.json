@@ -1,7 +1,7 @@
 {
   "mainAssemblyName": "BleCanWeb",
   "resources": {
-    "hash": "sha256-LcjWZqWrH8xB4E+RL93Cw1YN7GMm0QFKBdOY1Ob9+8M=",
+    "hash": "sha256-mFHvJm1rx1p1WNPLhnpaJprnHZV/327jkomfXs8AM3E=",
     "jsModuleNative": {
       "dotnet.native.8.0.31.inais5o0sr.js": "sha256-9NoXeVUo4WNrEqrjAp/y3Yc8NmDcymQkzMGOIbIpGio="
     },
@@ -17,9 +17,9 @@
       "icudt_no_CJK.dat": "sha256-L7sV7NEYP37/Qr2FPCePo5cJqRgTXRwGHuwF5Q+0Nfs="
     },
     "assembly": {
-      "BleCan.Analysis.wasm": "sha256-YS9eMQYb2NOFply7CvNzqTsyKGZ4eLWUM9ZdqDdYAL8=",
-      "BleCan.Core.wasm": "sha256-a1EC61cPk1ToqEjqpeYUNzETyAs3deQFfiCrx0gHhpI=",
-      "BleCanWeb.wasm": "sha256-rxoXIbk4qKhjV9xqmSzcoNS5VqDYNFEl/bna+VkTBmc=",
+      "BleCan.Analysis.wasm": "sha256-9XHE1myvLJFx4MWuZ6b1ssoKYm9MV9lcIBUqM2aeco4=",
+      "BleCan.Core.wasm": "sha256-cvRBaTQRF+isl97SVYDkYlRuF0WoarZocM6vzsNhjP8=",
+      "BleCanWeb.wasm": "sha256-ELCKPAMOHF6Rnx5cQgQnV3MTgjhsy3MUgDuFdb8yOZk=",
       "Microsoft.AspNetCore.Components.wasm": "sha256-RAmFSnrkcMFCnmcZkN/qlqYWKTKplQyYdVSUppg7vaw=",
       "Microsoft.AspNetCore.Components.Web.wasm": "sha256-cesf3dIPbXi+1OXwk7j19uuHDryjyNU/8nzPGuhUUGs=",
       "Microsoft.AspNetCore.Components.WebAssembly.wasm": "sha256-giXhMmRUHAYxZBaTQraQ31CK80clYwy0TFyjS0xWrLQ=",

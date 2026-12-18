@@ -97,6 +97,7 @@ main { grid-area: main; overflow: auto; min-width: 0; min-height: 0; }
 .kv > span { overflow-wrap: anywhere; }
 .seg { display: inline-flex; background: var(--bg0); border: 1px solid var(--line); border-radius: 7px; padding: 2px; gap: 2px; flex-wrap: wrap; }
 .seg button { height: 28px; background: transparent; border: none; color: var(--text2); }
+.modeseg button { padding: 0 8px; }
 .seg button.sel { background: var(--bg3); color: var(--accent); }
 .check { display: flex; align-items: center; gap: 8px; margin-top: 10px; cursor: pointer; }
 .empty { padding: 40px 16px; text-align: center; color: var(--text3); }
@@ -151,7 +152,7 @@ button.danger { background: var(--err); color: #2a0509; border-color: var(--err)
 .toolbar .quick { flex: 1 1 180px; max-width: 260px; }
 .toolbar .runcyc { margin-left: auto; }
 .txlist { flex: 1 1 auto; min-height: 120px; overflow: auto; background: var(--bg1); border: 1px solid var(--line); border-radius: 10px; }
-.txhead, .txrow { display: grid; grid-template-columns: 26px minmax(100px, 1.2fr) 92px 44px 56px minmax(220px, 2fr) 156px 76px 76px 60px minmax(130px, 1fr) 72px; gap: 8px; align-items: center; padding: 0 10px; }
+.txhead, .txrow { display: grid; grid-template-columns: 26px minmax(80px, 1.2fr) 92px 44px 56px minmax(216px, 2fr) 172px 76px 76px 60px minmax(64px, 1fr) 72px; gap: 8px; align-items: center; padding: 0 10px; }
 .txhead { height: 32px; background: var(--bg2); color: var(--text3); font-size: 12px; border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 1; white-space: nowrap; }
 .txhead > span { overflow: hidden; text-overflow: ellipsis; }
 .txrow { min-height: 44px; border-bottom: 1px solid var(--bg3); cursor: default; }
@@ -309,7 +310,13 @@ input[type=range] { height: auto; padding: 0; accent-color: var(--accent); }
     .lampwrap { gap: 10px; }
     .lampwrap .wvalue { font-size: 18px; }
     .page.send .txlist { overflow: visible; }
+    .wedit { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    .wedit input { grid-column: span 3; }
+    .wedit button { grid-column: span 2; }
+    .status { gap: 8px; padding: 0 8px; font-size: 11px; overflow-x: auto; scrollbar-width: none; }
 }
+
+@media (max-width: 480px) { .status .nofps { display: none; } }
 
 .loading-progress { display: none; }
 #blazor-error-ui { display: none; position: fixed; bottom: 0; left: 0; right: 0; z-index: 99; background: #5a1d1d; padding: 8px 16px; }
@@ -317,6 +324,7 @@ input[type=range] { height: auto; padding: 0; accent-color: var(--accent); }
 /* ---------------------------------------------------------------- diagnostics */
 .diag { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 16px; align-items: start; }
 .svcs { display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 6px; }
+.unlockbtn { height: auto; min-height: 32px; padding: 6px 10px; white-space: normal; text-align: left; }
 .svc { height: auto; padding: 6px 10px; flex-direction: column; align-items: flex-start; gap: 1px; white-space: normal; text-align: left; }
 .svc .mono { font-size: 11.5px; }
 .diagmain { min-height: 420px; }
@@ -362,7 +370,8 @@ input[type=range] { height: auto; padding: 0; accent-color: var(--accent); }
 .sbar i.slow { background: var(--tx); } .sbar i.late { background: var(--err); }
 .sbar em { position: absolute; top: -2px; bottom: -2px; width: 1px; background: var(--text3); }
 .legend { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: 12px; color: var(--text2); }
-.legend i { display: inline-block; width: 11px; height: 11px; border-radius: 2px; margin-right: -6px; vertical-align: -1px; }
+.legend > span { white-space: nowrap; }
+.legend i { display: inline-block; width: 11px; height: 11px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
 .legend i.ok { background: rgba(69, 214, 174, .4); } .legend i.slow { background: var(--tx); } .legend i.late { background: var(--err); }
 .legend i.early { background: var(--accent2); } .legend i.free { background: rgba(142, 154, 169, .35); }
 .idtable { overflow: auto; max-height: 60vh; }
@@ -374,7 +383,7 @@ input[type=range] { height: auto; padding: 0; accent-color: var(--accent); }
 .heattell { min-height: 18px; margin-bottom: 6px; }
 .heat { display: grid; grid-template-columns: 250px minmax(0, 1fr); }
 .heattime { height: 20px; position: relative; font-size: 11px; color: var(--text3); }
-.heattime span { position: absolute; top: 2px; padding-left: 3px; border-left: 1px solid var(--line); height: 18px; }
+.heattime span { position: absolute; top: 2px; padding-left: 3px; border-left: 1px solid var(--line); height: 18px; white-space: nowrap; }
 .hl { height: 18px; display: grid; grid-template-columns: 76px minmax(0, 1fr) 60px; gap: 6px; font-size: 12px; align-items: center; }
 .hl .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hl .muted { text-align: right; padding-right: 8px; }
