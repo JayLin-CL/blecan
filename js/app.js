@@ -119,3 +119,18 @@ export function drawHeat(canvas, w, h, cells, ref) {
     });
     canvas.addEventListener('mouseleave', () => canvas._ref.invokeMethodAsync('HeatAt', -1, -1));
 }
+// A clock from a Web Worker for replay and PC-timed sending: a hidden page's own timers run a few times a second and
+// after 5 minutes once a minute; a worker's keep their pace (about every 15 ms at the least while the page is hidden).
+const clocks = new Map();
+let clockSeq = 0;
+export function startClock(ref, ms) {
+  const id = ++clockSeq;
+  const w = new Worker(URL.createObjectURL(new Blob([`setInterval(() => postMessage(0), ${ms | 0})`], { type: 'text/javascript' })));
+  w.onmessage = () => { if (clocks.has(id)) ref.invokeMethod('OnTick'); };
+  clocks.set(id, w);
+  return id;
+}
+export function stopClock(id) {
+  const w = clocks.get(id);
+  if (w) { w.terminate(); clocks.delete(id); }
+}

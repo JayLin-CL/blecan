@@ -77,12 +77,14 @@ async function open(d, dotnet, service, txUuid, rxUuid, timeoutMs) {
       timer = setTimeout(() => { late = true; no(new Error('TimeoutError: no connection within ' + ms + ' ms')); }, ms);
     })]);
     clearTimeout(timer);
+    clearOut();
     gatt = g; tx = t; rx = r; sink = dotnet;
     startBeat();
     onGone = () => {
       if (mine !== gen || d.gatt.connected) return;
       const s = sink;
       gatt = rx = tx = sink = null;
+      clearOut();
       if (s) s.invokeMethodAsync('OnGone', 'link lost');
     };
     d.addEventListener('gattserverdisconnected', onGone);
@@ -106,12 +108,67 @@ export async function write(bytes) {
   await rx.writeValueWithoutResponse(bytes);
 }
 
+// Write queue: .NET hands over each message at once (send) and this side writes them one after another, joined into
+// full-size writes; a message may straddle two. The next write starts from the previous one's promise, which a hidden
+// page does not hold back, while .NET's own continuations would wait for the browser's slowed timers.
+let outq = [], outHead = 0, outLen = 0, pumping = false, maxWrite = 244, outGen = 0;
+
+export function send(which, bytes) {
+  if (which !== gen || !rx) return;         // an older connection, or none: the device object fails its requests on its own
+  outq.push(bytes);
+  outLen += bytes.length;
+  if (!pumping) pump(outGen);
+}
+
+function take(n) {
+  const buf = new Uint8Array(n);
+  let k = 0;
+  while (k < n) {
+    const head = outq[0], m = Math.min(head.length - outHead, n - k);
+    buf.set(head.subarray(outHead, outHead + m), k);
+    k += m; outHead += m;
+    if (outHead === head.length) { outq.shift(); outHead = 0; }
+  }
+  outLen -= n;
+  return buf;
+}
+
+async function pump(mine) {
+  pumping = true;
+  try {
+    while (outLen > 0 && mine === outGen) {
+      if (!rx || !gatt || !gatt.connected) throw new Error('NetworkError: link lost');
+      const buf = take(Math.min(maxWrite, outLen));
+      try { await rx.writeValueWithoutResponse(buf); }
+      catch (e) {
+        if (buf.length <= 20 || String(e).includes('NetworkError')) throw e;
+        maxWrite = 20;                      // the browser refused the size: the minimum ATT payload always goes
+        for (let i = 0; i < buf.length && mine === outGen; i += 20)
+          await rx.writeValueWithoutResponse(buf.subarray(i, i + 20));
+      }
+    }
+  } catch (e) {
+    if (mine === outGen) {
+      const s = sink;
+      clearOut();
+      if (s) s.invokeMethodAsync('OnWriteFailed', String(e && e.message || e));
+    }
+  } finally {
+    if (mine === outGen) pumping = false;
+  }
+}
+
+function clearOut() {
+  outq = []; outHead = 0; outLen = 0; pumping = false; outGen++;
+}
+
 export function disconnect(which) {
   if (which !== gen) return;                // an older connection: already replaced
   const d = device;
   if (tx) tx.removeEventListener('characteristicvaluechanged', onValue);
   if (d && onGone) d.removeEventListener('gattserverdisconnected', onGone);
   gatt = rx = tx = sink = device = onGone = null;
+  clearOut();
   if (d) d.gatt.disconnect();               // also ends a connect in progress
 }
 
