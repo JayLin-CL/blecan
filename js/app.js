@@ -11,6 +11,15 @@ export function setLanguage(code) { localStorage.setItem('blecan.lang', code); l
 export function load(key) { return localStorage.getItem(key); }
 export function store(key, value) { if (value === null) localStorage.removeItem(key); else localStorage.setItem(key, value); }
 
+// For opening the page without a network: the service worker keeps what is asked for from the moment it is there. On the first visit that is too late for most files, so what it missed is added here.
+export async function keepFiles() {
+  if (!navigator.serviceWorker || !window.caches) return;
+  await navigator.serviceWorker.ready;
+  const copy = await caches.open('blecan-web'), files = [...document.querySelectorAll('link[rel=stylesheet], link[rel=modulepreload]')].map(e => e.href);
+  for (const e of performance.getEntriesByType('resource')) if (e.name.startsWith(document.baseURI)) files.push(e.name);
+  await Promise.all([...new Set(files)].map(async f => { if (!await copy.match(f)) await copy.add(f).catch(() => { }); }));        // the network is gone already: at the next visit
+}
+
 // what can be larger than local storage takes (5 MB for the whole site): the settings of each machine, with its database
 let base = null;
 function database() {

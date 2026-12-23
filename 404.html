@@ -12,6 +12,15 @@
     <meta name="theme-color" content="#111418" />
     <link rel="stylesheet" href="css/app.css" />
     <link rel="stylesheet" href="css/auto.css" />
+    <!-- the scripts of all pages, loaded with the first one: opening another page must not wait for the network, and works when there is none any more -->
+    <link rel="modulepreload" href="js/app.js" />
+    <link rel="modulepreload" href="js/auto.js" />
+    <link rel="modulepreload" href="js/ble.js" />
+    <link rel="modulepreload" href="js/chart.js" />
+    <link rel="modulepreload" href="js/clock.js" />
+    <link rel="modulepreload" href="js/dbpage.js" />
+    <link rel="modulepreload" href="js/offline.js" />
+    <link rel="modulepreload" href="js/photo.js" />
     <!-- If you add any scoped CSS files, uncomment the following to load them
     <link href="BleCan.Web.styles.css" rel="stylesheet" /> -->
 </head>
@@ -30,6 +39,7 @@
         <a href="" class="reload">Reload</a>
         <a class="dismiss">🗙</a>
     </div>
+    <script>performance.setResourceTimingBufferSize(1000);</script> <!-- all files are looked up in it, js/app.js keepFiles -->
     <script src="_framework/blazor.webassembly.js" autostart="false"></script>
     <script>
         // GitHub Pages: fetch the gzip copy and unpack it here (the server does not send precompressed files)
