@@ -10,13 +10,40 @@ function onValue(e) {
 
 let onGone = null;                          // the handler of the current connection
 
-// A hidden page's timers run once a minute after 5 minutes; a worker's do not. Its tick keeps the device's host
-// timeout (3 s) from expiring while the page is in the background.
-let beat = null;
-function startBeat() {
-  if (beat) return;
-  beat = new Worker(URL.createObjectURL(new Blob(['setInterval(() => postMessage(0), 1000)'], { type: 'text/javascript' })));
-  beat.onmessage = () => { if (sink) sink.invokeMethod('OnBeat'); };
+// A hidden page's timers run once a second, after 5 minutes once a minute; a worker's do not. While the page has to do with
+// a device a worker's clock keeps the device's host timeout (3 s) from expiring, and in a hidden page it also wakes what
+// waits: the steps here (later) and those of .NET, whose timers and asynchronous steps go through the page's timers too.
+let clock = null, beatAt = 0, release = null;
+const waits = new Set();
+function startClock() {
+  if (clock) return;
+  clock = new Worker(URL.createObjectURL(new Blob(['let t; onmessage = e => { clearInterval(t); t = setInterval(() => postMessage(0), e.data); }'], { type: 'text/javascript' })));
+  clock.onmessage = tick;
+  setRate();
+  navigator.locks?.request('blecan.device', () => new Promise(r => { release = r; }));       // the browser does not freeze a page that holds a lock
+}
+function setRate() { clock?.postMessage(document.hidden ? 50 : 1000); }
+document.addEventListener('visibilitychange', setRate);
+function tick() {
+  const now = performance.now();
+  if (now >= beatAt) { beatAt = now + 990; if (sink) sink.invokeMethod('OnBeat'); }
+  for (const w of [...waits]) if (now >= w.at) w.go();
+  if (!document.hidden) return;
+  const net = globalThis.Blazor?.runtime?.Module;
+  if (net?._mono_wasm_execute_timer && net._mono_background_exec) { net._mono_wasm_execute_timer(); net._mono_background_exec(); }
+}
+// setTimeout that keeps its time in a hidden page; the result cancels it
+export function later(ms, go) {
+  const w = { at: performance.now() + ms, go: () => { end(); go(); } }, id = setTimeout(() => w.go(), ms);
+  const end = () => { clearTimeout(id); waits.delete(w); };
+  waits.add(w);
+  return end;
+}
+
+// The page has to do with a device (connected, or waited for), or not any more.
+export function pace(on) {
+  if (on) startClock();
+  else if (clock) { clock.terminate(); clock = null; release?.(); release = null; }
 }
 
 export function supported() {
@@ -52,7 +79,7 @@ async function open(d, dotnet, service, txUuid, rxUuid, timeoutMs) {
   const mine = ++gen;
   device = d;
   const ms = timeoutMs > 0 ? timeoutMs : 20000;
-  let timer = null, t = null, late = false;
+  let stop = () => { }, t = null, late = false;
   const steps = async () => {
     // right after a disconnect Windows may hand back the old link, which then goes: connect again
     let g = null, svc = null;
@@ -62,7 +89,7 @@ async function open(d, dotnet, service, txUuid, rxUuid, timeoutMs) {
       try { svc = await g.getPrimaryService(service); }
       catch (e) {
         if (i >= 5 || late) throw e;
-        await new Promise(r => setTimeout(r, g.connected ? 300 : 600));
+        await new Promise(r => later(g.connected ? 300 : 600, r));
       }
     }
     t = await svc.getCharacteristic(txUuid);
@@ -74,12 +101,12 @@ async function open(d, dotnet, service, txUuid, rxUuid, timeoutMs) {
   };
   try {
     const [g, r] = await Promise.race([steps(), new Promise((_, no) => {
-      timer = setTimeout(() => { late = true; no(new Error('TimeoutError: no connection within ' + ms + ' ms')); }, ms);
+      stop = later(ms, () => { late = true; no(new Error('TimeoutError: no connection within ' + ms + ' ms')); });
     })]);
-    clearTimeout(timer);
+    stop();
     clearOut();
     gatt = g; tx = t; rx = r; sink = dotnet;
-    startBeat();
+    startClock();
     onGone = () => {
       if (mine !== gen || d.gatt.connected) return;
       const s = sink;
@@ -90,7 +117,7 @@ async function open(d, dotnet, service, txUuid, rxUuid, timeoutMs) {
     d.addEventListener('gattserverdisconnected', onGone);
     if (!d.gatt.connected) throw new Error('NetworkError: link lost while opening');
   } catch (e) {
-    clearTimeout(timer);
+    stop();
     late = true;
     if (t) t.removeEventListener('characteristicvaluechanged', onValue);
     if (mine === gen) {

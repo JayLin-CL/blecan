@@ -177,3 +177,18 @@ select.pill option { color: var(--text); background: var(--bg2); }
     .stools .grow { display: none; }
     .sstate { flex: 1 1 100%; order: 9; }
 }
+
+/* ---------------------------------------------------------------- measuring by itself: the bar above the pages, the machines (connect page) */
+.au-bar { grid-area: bar; display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; padding: 6px 12px 6px 16px; background: var(--accent-soft); border-bottom: 1px solid var(--line); min-width: 0; }
+.au-bar .led { flex: none; margin: 0; }
+.au-say { display: flex; align-items: center; gap: 10px; min-width: 0; max-width: 100%; }
+.au-text { min-width: 0; overflow-wrap: anywhere; }
+.au-ask { display: flex; align-items: center; gap: 8px; white-space: nowrap; min-width: 0; }
+.au-ask input { width: 200px; }
+.au-end { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; }
+.au-m { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 0; border-top: 1px solid var(--bg3); }
+.au-mt { flex: 1 1 200px; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.au-mt > input { max-width: 280px; }
+.au-mt .check { margin-top: 3px; }
+.au-m .chip { margin: 0; }
+@media (max-width: 720px) { .au-bar { padding: 6px 12px; } .au-ask { flex: 1 1 100%; } .au-ask input { flex: 1; width: auto; } }

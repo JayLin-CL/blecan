@@ -11,6 +11,34 @@ export function setLanguage(code) { localStorage.setItem('blecan.lang', code); l
 export function load(key) { return localStorage.getItem(key); }
 export function store(key, value) { if (value === null) localStorage.removeItem(key); else localStorage.setItem(key, value); }
 
+// what can be larger than local storage takes (5 MB for the whole site): the settings of each machine, with its database
+let base = null;
+function database() {
+  return base ??= new Promise((ok, no) => {
+    const r = indexedDB.open('blecan', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('kept');
+    r.onsuccess = () => ok(r.result);
+    r.onerror = () => { base = null; no(r.error); };
+  });
+}
+export async function keep(key, value) {
+  const t = (await database()).transaction('kept', 'readwrite'), s = t.objectStore('kept');
+  if (value === null) s.delete(key); else s.put(value, key);
+  t.commit?.();                                     // now: the page may be about to close, and what is not committed is lost
+  await new Promise((ok, no) => { t.oncomplete = ok; t.onerror = t.onabort = () => no(t.error); });
+}
+export async function kept(key) {
+  const r = (await database()).transaction('kept').objectStore('kept').get(key);
+  return await new Promise((ok, no) => { r.onsuccess = () => ok(r.result ?? null); r.onerror = () => no(r.error); });
+}
+
+// asks before the page is closed, while a recording would be lost
+let leave = null;
+export function guardLeave(on) {
+  if (on && !leave) { leave = e => { e.preventDefault(); e.returnValue = ''; }; window.addEventListener('beforeunload', leave); }
+  if (!on && leave) { window.removeEventListener('beforeunload', leave); leave = null; }
+}
+
 // a file the user keeps: the browser's download (on Android also the share sheet when asked for)
 export async function save(name, bytes, share) {
   const file = new File([bytes], name, { type: 'application/octet-stream' });
@@ -33,17 +61,30 @@ export function canShareFiles() {
 }
 
 // keeps the screen on (full-screen value); the browser drops the lock when the page is hidden, so it is asked
-// again when the page is shown
+// again when the page is shown. Several can want it at a time; it ends with the last one.
 let lock = null, want = false;
-export async function keepAwake(on) {
-  want = on;
+const wants = new Set();
+export async function keepAwake(on, who) {
+  if (on) wants.add(who); else wants.delete(who);
+  want = on = wants.size > 0;
   try {
     if (on && 'wakeLock' in navigator && !lock) { lock = await navigator.wakeLock.request('screen'); lock.addEventListener('release', () => { lock = null; }); return true; }
     if (!on && lock) { await lock.release(); lock = null; }
   } catch { }
   return !!lock;
 }
-document.addEventListener('visibilitychange', () => { if (want && document.visibilityState === 'visible') keepAwake(true); });
+document.addEventListener('visibilitychange', () => { if (want && document.visibilityState === 'visible') keepAwake(true, [...wants][0]); });
+
+// a button that is held down must not stay down when the page goes to the background
+const hiddens = new Map();
+let hiddenSeq = 0;
+export function watchHidden(ref) {
+  const id = ++hiddenSeq, f = () => { if (document.visibilityState !== 'visible') ref.invokeMethodAsync('OnHidden').catch(() => { }); };
+  document.addEventListener('visibilitychange', f);
+  hiddens.set(id, f);
+  return id;
+}
+export function unwatchHidden(id) { document.removeEventListener('visibilitychange', hiddens.get(id)); hiddens.delete(id); }
 
 export function fullscreen(on) {
   if (on && !document.fullscreenElement) document.documentElement.requestFullscreen?.();
