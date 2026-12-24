@@ -1,7 +1,7 @@
 {
   "mainAssemblyName": "BleCanWeb",
   "resources": {
-    "hash": "sha256-+Qfni4fM9pSMKTLeN8LbGxdqiqeoTdO9v1ax2wniasA=",
+    "hash": "sha256-WAV5Nf46ZKqXf/j3rbDS7AHb4FSxBLuca3zesrPDNRs=",
     "jsModuleNative": {
       "dotnet.native.8.0.31.inais5o0sr.js": "sha256-9NoXeVUo4WNrEqrjAp/y3Yc8NmDcymQkzMGOIbIpGio="
     },
@@ -17,9 +17,9 @@
       "icudt_no_CJK.dat": "sha256-L7sV7NEYP37/Qr2FPCePo5cJqRgTXRwGHuwF5Q+0Nfs="
     },
     "assembly": {
-      "BleCan.Analysis.wasm": "sha256-NmJi+7sexZ9BFPr3jMhmUmHahI1n6oWzh4lWfXkOt80=",
-      "BleCan.Core.wasm": "sha256-yq06CNt8aDLMUJdc8wkg0rjGD/BGRHtG2WvtADlk4RA=",
-      "BleCanWeb.wasm": "sha256-70Ux1Iobz/tSscQbcLRmeg/q5mLG/oOLqHDdnSbQI1c=",
+      "BleCan.Analysis.wasm": "sha256-G0Rj2R0elQo3eeOYFCVMGJeX10h+Pa3pLNazj0/B7OY=",
+      "BleCan.Core.wasm": "sha256-POP41+dX2o/z+/z/U5+qaVr95H8kqZWMC7shJOBdGHg=",
+      "BleCanWeb.wasm": "sha256-IUBwO++K8mzXbODUIQnyQaBsMEH7tZ0hTGRve3cpkUE=",
       "Microsoft.AspNetCore.Components.wasm": "sha256-HpvT5Tf8JHGufZ3XV1Zhbww6kWv1EPAtvbV8sRgUrDY=",
       "Microsoft.AspNetCore.Components.Web.wasm": "sha256-OTYPjYBMz1JFv7bXEuLsyvTaEHTFeUY5TMdR/tOY1Kk=",
       "Microsoft.AspNetCore.Components.WebAssembly.wasm": "sha256-giXhMmRUHAYxZBaTQraQ31CK80clYwy0TFyjS0xWrLQ=",
@@ -51,7 +51,7 @@
       "System.Net.Primitives.wasm": "sha256-vqxRoOcDcnR6YpEPbKzUSppHB5M+F9tgUqcLf9EZoQU=",
       "System.Net.Sockets.wasm": "sha256-GvwTDlvBbsORzT25b0iS15heDqoknrDuuQvA90pIdig=",
       "System.ObjectModel.wasm": "sha256-D4CpUS1TeE8nBchTH5pjTdhQaf5yV19bM8J+7LmNHyk=",
-      "System.Private.CoreLib.wasm": "sha256-AaTO3BKHANKz47M+Lq6v/5e5MqkNaH84nwUUokG+hQQ=",
+      "System.Private.CoreLib.wasm": "sha256-+sj1nyONyGhpTNLrHdjOYsBcLcgpw8le80WbYU/9pt4=",
       "System.Private.Uri.wasm": "sha256-hGAVucpCK7Cd+JcqKEBFmk0wROtbLBqtNWZWNCuFjqw=",
       "System.Private.Xml.wasm": "sha256-aCvUVd85P1INKKPXnlcOHZzzQRjtzQynD6yEp3ygBzU=",
       "System.Runtime.InteropServices.JavaScript.wasm": "sha256-r8gV+TGkSpokxboaONQlxQoXashFHJvB5di0FmlxhHk=",
